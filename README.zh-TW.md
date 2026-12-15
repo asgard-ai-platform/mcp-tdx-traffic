@@ -23,13 +23,13 @@
 
 ## 快速開始
 
-### 從 PyPI 安裝
+### 安裝
 
 ```bash
-pip install mcp-tdx-traffic
+pip install git+https://github.com/asgard-ai-platform/mcp-tdx-traffic.git
 ```
 
-### 或 clone 後本地安裝
+或 clone 後在本機安裝：
 
 ```bash
 git clone https://github.com/asgard-ai-platform/mcp-tdx-traffic.git
@@ -46,7 +46,7 @@ uv pip install -e .
 
 ```bash
 cp .env.example .env
-# 編輯 .env：
+# Edit .env:
 # TDX_CLIENT_ID=your_client_id
 # TDX_CLIENT_SECRET=your_client_secret
 ```
@@ -57,15 +57,24 @@ cp .env.example .env
 python mcp_server.py
 ```
 
-### Claude Code / Claude Desktop 整合
+### 搭配 Claude Code 使用
+
+安裝後，以入口指令 `mcp-tdx-traffic` 註冊 server：
+
+```bash
+claude mcp add --transport stdio tdx-traffic -e TDX_CLIENT_ID=your_client_id -e TDX_CLIENT_SECRET=your_client_secret -- mcp-tdx-traffic
+```
+
+### 搭配 Claude Desktop 使用
+
+加入 `claude_desktop_config.json`：
 
 ```json
 {
   "mcpServers": {
     "tdx-traffic": {
-      "command": "python",
-      "args": ["mcp_server.py"],
-      "cwd": "/path/to/mcp-tdx-traffic",
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/asgard-ai-platform/mcp-tdx-traffic.git", "mcp-tdx-traffic"],
       "env": {
         "TDX_CLIENT_ID": "your_client_id",
         "TDX_CLIENT_SECRET": "your_client_secret"
@@ -75,11 +84,66 @@ python mcp_server.py
 }
 ```
 
-## 工具列表
+## 工具（30）
 
 本 server 提供 **30 個工具**，涵蓋 路況與路網 範疇。
 
 啟動 server 後可透過 MCP 的 `tools/list` 方法列舉，或參考 [`mcp_server.py`](mcp_server.py) 中匯入的模組。
+
+### Road Event (3)
+
+| 工具 | 說明 |
+|------|-------------|
+| `get_road_event` | 取得道路事件(施工/繞道/封閉/事故/活動)。 |
+| `get_road_event_live` | 取得即時道路事件。 |
+| `get_road_event_nearby` | 取得附近道路事件。 |
+
+### Road Link (8)
+
+| 工具 | 說明 |
+|------|-------------|
+| `get_road_link` | 取得路段編碼(Link)資料。 |
+| `get_road_link_shape` | 取得路段線型 GIS 資料。 |
+| `get_road_node` | 取得路段節點(Node)資料。 |
+| `get_road_milepost` | 取得里程標(Milepost)資料。 |
+| `get_road_section` | 取得路段區間資料。 |
+| `get_road_network_hierarchy` | 取得道路路網層級。 |
+| `post_road_link_query` | 以路段ID清單批次查詢路段資料（POST）。 |
+| `get_road_data_version` | 取得路段編碼資料版本。 |
+
+### Safety (3)
+
+| 工具 | 說明 |
+|------|-------------|
+| `get_road_accident` | 取得交通事故資料。可依年度/縣市篩選。 |
+| `get_road_safety_stats` | 取得道安統計。A1=死亡事故, A2=受傷事故, A3=財損事故。 |
+| `get_road_safety_hotspot` | 取得事故熱點。 |
+
+### Spatial (1)
+
+| 工具 | 說明 |
+|------|-------------|
+| `get_spatial_ref` | 取得空間參照資料。ref_type: Coordinate/Milepost/ReferencePoint/Section/Link。 |
+
+### Traffic (15)
+
+| 工具 | 說明 |
+|------|-------------|
+| `get_traffic_vd` | 取得車輛偵測器(VD)基本資料。 |
+| `get_traffic_vd_live` | 取得 VD 偵測器即時資料。 |
+| `get_traffic_cctv` | 取得 CCTV 即時影像資料。 |
+| `get_traffic_cms` | 取得資訊可變標誌(CMS)基本資料。 |
+| `get_traffic_cms_live` | 取得 CMS 即時顯示資料。 |
+| `get_traffic_etag` | 取得 ETag 門架基本資料。 |
+| `get_traffic_etag_pair` | 取得 ETag 配對基本資料。 |
+| `get_traffic_etag_live` | 取得 ETag 即時旅行時間。 |
+| `get_traffic_section` | 取得路段基本/路段連結/路段線型資料。resource: Section/SectionLink/SectionShape。 |
+| `get_traffic_live` | 取得道路即時路況（速度/旅行時間）。 |
+| `get_traffic_congestion_level` | 取得道路壅塞等級。 |
+| `get_traffic_news` | 取得路況最新消息。 |
+| `get_traffic_authority` | 取得路況業管機關。 |
+| `get_etag_stats` | 取得 ETC 統計資料（國道計程收費）。指標：M03A(5分鐘車流)/M04A(旅行時間)/M05A(旅次)/M06A(OD)/M07A(高架)/M08A(30秒)。 |
+| `get_traffic_aps` | 取得有聲號誌(APS)資料。不帶 city 查業管機關。 |
 
 ## 測試
 
