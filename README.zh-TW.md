@@ -26,7 +26,7 @@
 ### 安裝
 
 ```bash
-pip install git+https://github.com/asgard-ai-platform/mcp-tdx-traffic.git
+pip install mcp-tdx-traffic
 ```
 
 或 clone 後在本機安裝：
@@ -74,7 +74,7 @@ claude mcp add --transport stdio tdx-traffic -e TDX_CLIENT_ID=your_client_id -e 
   "mcpServers": {
     "tdx-traffic": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/asgard-ai-platform/mcp-tdx-traffic.git", "mcp-tdx-traffic"],
+      "args": ["mcp-tdx-traffic"],
       "env": {
         "TDX_CLIENT_ID": "your_client_id",
         "TDX_CLIENT_SECRET": "your_client_secret"
